@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kiln - a small language for describing model training</title>
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div>
+      <h1>Kiln</h1>
+      <p class="tagline">A small language for describing model training. Write the spec, compile it, watch it run.</p>
+    </div>
+  </div>
+  <nav class="top-nav">
+    <a href="#language">Language</a>
+    <a href="#generated">Generated JS</a>
+    <a href="https://github.com/mjanthony819/kiln">Source</a>
+  </nav>
+</header>
+
+<main class="layout">
+  <section class="pane editor-pane" aria-label="Kiln source">
+    <div class="pane-head">
+      <label class="field">
+        <span>Sample</span>
+        <select id="sample-select"></select>
+      </label>
+      <div class="actions">
+        <button id="run" class="primary" type="button">Run <kbd>Ctrl</kbd><kbd>Enter</kbd></button>
+      </div>
+    </div>
+    <div class="editor-wrap">
+      <div class="gutter" id="gutter" aria-hidden="true">1</div>
+      <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Kiln program"></textarea>
+    </div>
+    <p class="status" id="status">Ready.</p>
+  </section>
+
+  <section class="pane output-pane" aria-label="Compiler output">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="report" role="tab">Report</button>
+      <button class="tab" data-tab="generated" role="tab">Generated JS</button>
+      <button class="tab" data-tab="diagnostics" role="tab">Diagnostics <span id="diag-count" class="badge">0</span></button>
+    </div>
+
+    <div class="tab-panel active" id="panel-report">
+      <div id="report-empty" class="empty">
+        <p>Press <strong>Run</strong> to compile the program on the left and train it in this tab.</p>
+        <p class="muted">Everything runs in your browser: no server, no upload, no API keys.</p>
+      </div>
+      <div id="report" hidden>
+        <div class="metrics" id="metrics"></div>
+        <div class="chart-block">
+          <div class="chart-head">
+            <h2>Training history</h2>
+            <span class="muted" id="chart-note"></span>
+          </div>
+          <canvas id="chart" width="720" height="260"></canvas>
+          <div class="legend">
+            <span class="key key-loss"></span> loss
+            <span class="key key-acc"></span> train accuracy
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="block">
+            <h2>Confusion matrix</h2>
+            <div id="confusion" class="confusion"></div>
+          </div>
+          <div class="block">
+            <h2>Compiled plan</h2>
+            <dl id="plan" class="plan"></dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panel-generated">
+      <p class="muted small">This is the JavaScript the compiler produced from your Kiln source. It is the exact program that ran.</p>
+      <pre id="js-out" class="code"><span class="muted">Run a program to see its generated JavaScript.</span></pre>
+    </div>
+
+    <div class="tab-panel" id="panel-diagnostics">
+      <p class="muted small">Errors and warnings point at the line and column that caused them.</p>
+      <ul id="diagnostics" class="diagnostics"></ul>
+    </div>
+  </section>
+</main>
+
+<section class="reference" id="language">
+  <h2>The language in one screen</h2>
+  <div class="ref-grid">
+    <div>
+      <h3>Blocks</h3>
+      <p>A program is a <code>dataset</code>, a <code>model</code>, a <code>train</code> block and an optional <code>evaluate</code> block. Blocks hold <code>key: value</code> settings, one per line. <code>#</code> starts a comment.</p>
+      <h3>Values</h3>
+      <p>Numbers, quoted strings, <code>true</code>/<code>false</code>, names, lists in square brackets, and calls such as <code>sgd(rate: 0.15, epochs: 300)</code>.</p>
+    </div>
+    <div>
+      <h3>What the compiler checks</h3>
+      <ul class="checks">
+        <li>unknown settings, with the allowed list</li>
+        <li>missing or duplicated blocks and settings</li>
+        <li>dataset shape against the built-in generator</li>
+        <li>numeric ranges, whole numbers where they are required</li>
+        <li>unknown model kinds, losses and optimizers</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Built-in datasets</h3>
+      <ul class="checks">
+        <li><code>blobs</code> - gaussian clusters, any 2-12 dims, 2-6 classes</li>
+        <li><code>moons</code> - two interleaved half circles</li>
+        <li><code>spiral</code> - three wrapped arms</li>
+        <li><code>xor</code> - four quadrants, two diagonal classes</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <p>Kiln 0.1. Built for Syntax Summit. Everything is deterministic: the same source and seed give the same report.</p>
+</footer>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
