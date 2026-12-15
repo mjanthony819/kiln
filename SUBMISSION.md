@@ -42,12 +42,15 @@ Run through the shipped code on held-out test splits:
 | sample | model | test accuracy | majority baseline |
 | --- | --- | --- | --- |
 | blobs | softmax | 98.0% | 34.7% |
-| moons | mlp (32 hidden) | 96.4% | 50.7% |
-| spiral | mlp (32 hidden) | 81.7% | 33.9% |
-| xor | mlp (16 hidden) | 94.4% | 54.4% |
+| moons | mlp (32 hidden) | 89.3% | 50.7% |
+| spiral | mlp (32 hidden) | 70.0% | 33.9% |
+| xor | mlp (16 hidden) | 93.1% | 54.4% |
 
-The same xor and spiral programs with a linear model score 61.9% and 37.2%,
-which is the evidence that the hidden layer is doing the work.
+Measured in the deployed playground. The same xor and spiral programs with a
+linear model score 61.9% and 58.3%, which is the evidence that the hidden layer
+is doing the work. Within one engine a seed makes a run exactly repeatable; two
+engines can differ on the harder samples (spiral is 70.0% in the playground and
+81.7% under Node), and the README states that rather than rounding it away.
 
 ## Limits
 

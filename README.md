@@ -168,20 +168,27 @@ const metrics = KILN.evaluate(model, data, "test", [KILN.accuracy(), KILN.confus
 These are the numbers the shipped samples produce, run through the shipped code
 on the held-out test split. Reproduce them with `node tools-results.mjs`.
 
-| sample | model | epochs | test accuracy | majority baseline | test rows | run time |
-| --- | --- | --- | --- | --- | --- | --- |
-| blobs | softmax | 300 | 98.0% | 34.7% | 150 | 69 ms |
-| moons | mlp (32 hidden) | 800 | 96.4% | 50.7% | 140 | 2233 ms |
-| spiral | mlp (32 hidden) | 500 | 81.7% | 33.9% | 180 | 1715 ms |
-| xor | mlp (16 hidden) | 1000 | 94.4% | 54.4% | 160 | 2754 ms |
+| sample | model | epochs | test accuracy | majority baseline | test rows |
+| --- | --- | --- | --- | --- | --- |
+| blobs | softmax | 300 | 98.0% | 34.7% | 150 |
+| moons | mlp (32 hidden) | 800 | 89.3% | 50.7% | 140 |
+| spiral | mlp (32 hidden) | 500 | 70.0% | 33.9% | 180 |
+| xor | mlp (16 hidden) | 1000 | 93.1% | 54.4% | 160 |
 
-The majority baseline is the score of always predicting the most common class in
-that split. It is in the table because a single accuracy number says little on
-its own.
+Those are measured in the deployed playground. The majority baseline is the score
+of always predicting the most common class in that split. It is in the table
+because a single accuracy number says little on its own.
 
 The same programs with `model softmax` instead of `model mlp` score 61.9% on xor
-and 37.2% on spiral, which is the point of having two model kinds: a hidden layer
-is what makes those two datasets learnable at all.
+and 58.3% on spiral, so the hidden layer earns its place on xor in particular.
+
+One honest caveat about reproducibility: within one JavaScript engine the seed
+makes a run exactly repeatable, but two engines can land on slightly different
+numbers on the harder samples. The spiral sample trains to 70.0% in the
+playground and 81.7% under Node on the same seed, because stochastic gradient
+descent on that data is sensitive to last-bit differences in the transcendental
+functions. The seed removes run-to-run variation, not engine-to-engine variation.
+That is a real limit of this runtime, not something to round away.
 
 ## Tests
 
