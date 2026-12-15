@@ -1,0 +1,27 @@
+# Three spirals. Harder than moons: the arms wrap around each other.
+dataset spiral {
+  source: inline("spiral")
+  features: 2
+  classes: 3
+  samples: 900
+  split: 0.8
+  seed: 23
+  normalize: true
+}
+
+model mlp {
+  hidden: 32
+}
+
+train {
+  optimizer: sgd(rate: 0.2, epochs: 500, momentum: 0.9)
+  loss: softmax_cross_entropy
+  regularize: l2(0.0001)
+  log: every(100)
+}
+
+evaluate on test {
+  report: accuracy
+  report: loss
+  report: confusion(top: 3)
+}

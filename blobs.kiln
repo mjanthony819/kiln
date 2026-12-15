@@ -1,0 +1,25 @@
+# Three gaussian clusters. A linear softmax model is enough here.
+dataset blobs {
+  source: inline("blobs")
+  features: 4
+  classes: 3
+  samples: 600
+  split: 0.75
+  seed: 7
+  normalize: true
+}
+
+model softmax
+
+train {
+  optimizer: sgd(rate: 0.15, epochs: 300, momentum: 0.9)
+  loss: softmax_cross_entropy
+  regularize: l2(0.0005)
+  log: every(50)
+}
+
+evaluate on test {
+  report: accuracy
+  report: loss
+  report: confusion(top: 3)
+}

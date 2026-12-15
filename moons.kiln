@@ -1,0 +1,28 @@
+# Two interleaved half circles. A linear model cannot separate these;
+# the hidden layer can, which is the point of the mlp model.
+dataset moons {
+  source: inline("moons")
+  features: 2
+  classes: 2
+  samples: 700
+  split: 0.8
+  seed: 11
+  normalize: true
+}
+
+model mlp {
+  hidden: 32
+}
+
+train {
+  optimizer: sgd(rate: 0.15, epochs: 800, momentum: 0.9)
+  loss: softmax_cross_entropy
+  regularize: l2(0.0001)
+  log: every(50)
+}
+
+evaluate on test {
+  report: accuracy
+  report: loss
+  report: confusion(top: 2)
+}

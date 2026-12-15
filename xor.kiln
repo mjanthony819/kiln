@@ -1,0 +1,25 @@
+# The classic XOR problem, written in four lines of Kiln.
+dataset xor {
+  source: inline("xor")
+  features: 2
+  classes: 2
+  samples: 800
+  split: 0.8
+  seed: 5
+  normalize: true
+}
+
+model mlp {
+  hidden: 16
+}
+
+train {
+  optimizer: sgd(rate: 0.1, epochs: 1000, momentum: 0.9)
+  loss: softmax_cross_entropy
+  log: every(50)
+}
+
+evaluate on test {
+  report: accuracy
+  report: confusion(top: 2)
+}
