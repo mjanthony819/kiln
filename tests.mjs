@@ -46,6 +46,44 @@ function runSource(src) {
   return new Function('KILN', c.code)(KILN);
 }
 
+test('whole-program diagnostics carry a position', () => {
+  // The checker reports a missing block on the program node itself; before the
+  // node had a position the CLI printed "line undefined:undefined" and the page
+  // showed the message with no line to jump to.
+  const c = compile('');
+  assert(!c.ok, 'an empty program compiled');
+  assert(c.diagnostics.length === 3, 'expected three missing-block diagnostics, got ' + c.diagnostics.length);
+  for (const d of c.diagnostics) {
+    assert(d.line === 1 && d.col === 1, 'diagnostic has no position: ' + JSON.stringify(d));
+  }
+  assert(/dataset/.test(c.diagnostics[0].message), 'first diagnostic should be about the dataset block');
+
+  const noTrain = compile('dataset d {\n  source: inline("blobs")\n}\n\nmodel softmax\n');
+  assert(!noTrain.ok, 'a program without a train block compiled');
+  assert(noTrain.diagnostics.some((d) => /train block/.test(d.message) && d.line === 1 && d.col === 1),
+    'the missing train block should be reported at the start of the program');
+});
+
+test('every diagnostic points at a line and column', () => {
+  const broken = [
+    '',
+    'model softmax',
+    'dataset d { source: inline("blobs") }',
+    'dataset d { source: inline("blobs") samples: "many" }',
+    'dataset d { source: inline("blobs") source: inline("moons") }\nmodel softmax\n',
+    'dataset d { source: inline("nope") }\nmodel softmax\n',
+    'dataset d { source: inline("blobs") }\nmodel nope\n',
+  ];
+  for (const src of broken) {
+    const c = compile(src);
+    assert(!c.ok, 'expected a refusal for: ' + src);
+    for (const d of c.diagnostics) {
+      assert(Number.isInteger(d.line) && d.line >= 1, 'no line for "' + d.message + '" in: ' + src);
+      assert(Number.isInteger(d.col) && d.col >= 1, 'no column for "' + d.message + '" in: ' + src);
+    }
+  }
+});
+
 test('lexer rejects an unterminated string', () => {
   assertThrows(() => parse('dataset d { source: inline("blobs) }'), /unterminated string/, 'unterminated string');
 });

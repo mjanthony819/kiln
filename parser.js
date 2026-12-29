@@ -111,7 +111,10 @@ export function parse(src) {
   }
 
   function parseProgram() {
-    const prog = { datasets: [], models: [], train: null, evaluate: null };
+    // The program node carries the start of the file so the checker's
+    // whole-program diagnostics ("a program needs one train block") have a
+    // position to point at instead of rendering as "line undefined".
+    const prog = { datasets: [], models: [], train: null, evaluate: null, line: 1, col: 1 };
 
     while (peek().type !== TT.EOF) {
       const t = peek();
